@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hopeful AutoBlogger Documentation</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --accent:#2563eb; --code:#f3f4f6; --note:#fff8e6; --noteline:#e6b800; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --accent:#4c8dff; --code:#161b22; --note:#2a2410; --noteline:#b38f00; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; }
+  h2 { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h3 { margin-top: 1.6rem; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  nav ol { padding-left: 1.2rem; }
+  a { color: var(--accent); }
+  code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, Menlo, monospace; font-size: .9em; }
+  code { padding: 2px 5px; }
+  pre { padding: 12px 14px; overflow-x: auto; }
+  .note { background: var(--note); border-left: 4px solid var(--noteline); padding: 10px 14px; border-radius: 4px; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); }
+  .tablewrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>Hopeful AutoBlogger</h1>
+<p class="sub">Version 1.3.1 &middot; WordPress plugin &middot; Installation &amp; user guide</p>
+
+<p>Hopeful AutoBlogger finds topics for your website and publishes 1 to 5 SEO-optimised articles a day using the OpenAI API. Each article gets a featured image, inline images, internal links to your own posts, checked external links and Rank Math SEO fields.</p>
+
+<nav>
+<h3>Contents</h3>
+<ol>
+  <li><a href="#requirements">Requirements</a></li>
+  <li><a href="#install">Installing the plugin</a></li>
+  <li><a href="#setup">First-time setup (10 minutes)</a></li>
+  <li><a href="#cron">Reliable scheduling (server cron)</a></li>
+  <li><a href="#settings">All settings explained</a></li>
+  <li><a href="#buttons">Dashboard buttons</a></li>
+  <li><a href="#faq">Troubleshooting &amp; FAQ</a></li>
+  <li><a href="#uninstall">Updating and uninstalling</a></li>
+  <li><a href="#support">Support</a></li>
+</ol>
+</nav>
+
+<h2 id="requirements">1. Requirements</h2>
+<ul>
+  <li>WordPress 5.8 or newer</li>
+  <li>PHP 7.4 or newer</li>
+  <li>An <strong>OpenAI API key</strong> with billing enabled (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>). You pay OpenAI directly for usage.</li>
+  <li>Optional: a free <strong>Pexels API key</strong> for stock photos (<a href="https://www.pexels.com/api/" target="_blank" rel="noopener">pexels.com/api</a>)</li>
+  <li>Optional: the Rank Math SEO plugin (focus keyword, SEO title and meta description are filled automatically when it is active)</li>
+</ul>
+
+<h2 id="install">2. Installing the plugin</h2>
+<div class="note"><strong>Important:</strong> the file you downloaded from CodeCanyon is the full package. Unzip it first. The file to upload to WordPress is <code>hopeful-autoblogger.zip</code> inside it. Uploading the whole package gives the error "The package could not be installed. No valid plugins were found."</div>
+
+<h3>Option A: Upload from the WordPress dashboard (recommended)</h3>
+<ol>
+  <li>Unzip the package you downloaded from CodeCanyon.</li>
+  <li>Log in to your WordPress admin (<code>yoursite.com/wp-admin</code>).</li>
+  <li>Go to <strong>Plugins &rarr; Add New Plugin</strong> and click <strong>Upload Plugin</strong> at the top.</li>
+  <li>Click <strong>Choose File</strong>, select <code>hopeful-autoblogger.zip</code>, then click <strong>Install Now</strong>.</li>
+  <li>Click <strong>Activate Plugin</strong>.</li>
+  <li>A new <strong>AutoBlogger</strong> item appears in the left admin menu.</li>
+</ol>
+
+<h3>Option B: Upload by FTP / File Manager</h3>
+<ol>
+  <li>Unzip <code>hopeful-autoblogger.zip</code> on your computer. You get a folder named <code>hopeful-autoblogger</code>.</li>
+  <li>Upload that folder to <code>/wp-content/plugins/</code> on your server (FTP client or your host's File Manager).</li>
+  <li>In WordPress go to <strong>Plugins</strong> and click <strong>Activate</strong> under Hopeful AutoBlogger.</li>
+</ol>
+
+<h2 id="setup">3. First-time setup (10 minutes)</h2>
+<p>Open <strong>AutoBlogger</strong> in the admin menu and follow these steps in order.</p>
+<ol>
+  <li><strong>Add your OpenAI API key</strong> in the <em>OpenAI</em> section and click <strong>Save Changes</strong>.<br>
+    More secure alternative: add this line to <code>wp-config.php</code> (above <code>/* That's all, stop editing! */</code>) so the key is never stored in the database:
+    <pre>define( 'HAB_OPENAI_KEY', 'sk-your-key-here' );</pre></li>
+  <li>Click <strong>Test API key / load my models</strong>. A message lists the models your account can use. Enter one of them in the <em>Model</em> field and save.</li>
+  <li>Fill in <strong>Site niche, audience and goals</strong> (3 to 6 sentences: your topics, who reads your site, and topics to avoid). The more specific you are, the better the topic ideas.</li>
+  <li>For images, paste a free <strong>Pexels API key</strong> (or choose <em>OpenAI generated images</em> or <em>No images</em>). You can also define it in wp-config.php:
+    <pre>define( 'HAB_PEXELS_KEY', 'your-pexels-key' );</pre></li>
+  <li>Set <strong>New posts are saved as</strong> to <em>Draft (review first)</em> and save.</li>
+  <li>Click <strong>Write one article now</strong>. Wait 1 to 3 minutes, refresh the page and watch the <em>Activity log</em>. The new draft appears under <strong>Posts</strong>.</li>
+  <li>When you are happy with the quality, set <em>New posts are saved as</em> to <em>Published</em>, tick <strong>Enable automatic publishing</strong> and save. The plugin now publishes on its own each day.</li>
+</ol>
+
+<h2 id="cron">4. Reliable scheduling (server cron)</h2>
+<p>WordPress runs scheduled tasks (WP-Cron) only when someone visits your site. On a low-traffic site, articles may then be published late. For on-time publishing, set up a real server cron job:</p>
+<ol>
+  <li>In your hosting control panel (cPanel &rarr; <em>Cron Jobs</em>, Hostinger hPanel &rarr; <em>Advanced &rarr; Cron Jobs</em>, etc.) add a job that runs <strong>every minute</strong>:
+    <pre>wget -q -O - https://yoursite.com/wp-cron.php?doing_wp_cron &gt;/dev/null 2&gt;&amp;1</pre>
+    The exact command for your site is shown on the AutoBlogger settings page.</li>
+  <li>Add this line to <code>wp-config.php</code>:
+    <pre>define( 'DISABLE_WP_CRON', true );</pre></li>
+</ol>
+
+<h2 id="settings">5. All settings explained</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
+<tr><th colspan="3">General</th></tr>
+<tr><td>Enable automatic publishing</td><td>Master switch. Nothing is generated on a schedule until ticked.</td><td>Off</td></tr>
+<tr><td>Articles per day</td><td>1 to 5, spread evenly through the publishing window.</td><td>4</td></tr>
+<tr><td>Window starts / ends</td><td>Hours (site time zone) during which articles are published.</td><td>7 &ndash; 21</td></tr>
+<tr><td>New posts are saved as</td><td>Published, Draft or Pending review.</td><td>Published</td></tr>
+<tr><td>Author user ID</td><td>WordPress user shown as the author. 0 = first administrator.</td><td>0</td></tr>
+<tr><th colspan="3">OpenAI</th></tr>
+<tr><td>OpenAI API key</td><td>Your key. Leave blank to keep the saved key.</td><td>&ndash;</td></tr>
+<tr><td>Model</td><td>Main model that writes the article.</td><td>gpt-4.1</td></tr>
+<tr><td>Faster model</td><td>Optional cheaper model for research and editing steps.</td><td>empty</td></tr>
+<tr><td>Reasoning effort</td><td>Low is faster and cheaper. Ignored by models that don't support it.</td><td>Low</td></tr>
+<tr><td>Use live web research</td><td>Gathers current facts and real source URLs before writing.</td><td>On</td></tr>
+<tr><td>Second "human editor" pass</td><td>Rewrites stiff or repetitive passages. Costs more, reads better.</td><td>On</td></tr>
+<tr><th colspan="3">Content</th></tr>
+<tr><td>Site niche, audience and goals</td><td>Describes your site. If empty, it is inferred from your tagline, About page and categories.</td><td>empty</td></tr>
+<tr><td>Language</td><td>Language articles are written in.</td><td>English</td></tr>
+<tr><td>Voice and tone</td><td>Writing style guidance.</td><td>Warm, practical</td></tr>
+<tr><td>Minimum / target maximum words</td><td>Articles under 80% of the minimum are rejected and retried.</td><td>1400 / 2000</td></tr>
+<tr><td>Extra rules</td><td>Anything the writer must always follow.</td><td>empty</td></tr>
+<tr><th colspan="3">Images</th></tr>
+<tr><td>Image source</td><td>Pexels stock photos, OpenAI generated images, or none.</td><td>Pexels</td></tr>
+<tr><td>Pexels API key</td><td>Free at pexels.com/api.</td><td>&ndash;</td></tr>
+<tr><td>OpenAI image model / quality</td><td>Used only when the image source is OpenAI.</td><td>gpt-image-1 / Medium</td></tr>
+<tr><td>Images inside each article</td><td>0 to 5, in addition to the featured image.</td><td>2</td></tr>
+<tr><th colspan="3">Links</th></tr>
+<tr><td>Internal links per article</td><td>Links to your own posts, pages and categories.</td><td>3</td></tr>
+<tr><td>External links per article (max)</td><td>Only live https links are kept; dead links are removed.</td><td>3</td></tr>
+<tr><td>Never link to these domains</td><td>One domain per line.</td><td>empty</td></tr>
+</table>
+</div>
+
+<h2 id="buttons">6. Dashboard buttons</h2>
+<ul>
+  <li><strong>Write one article now</strong>: starts one article immediately, even if automatic publishing is off.</li>
+  <li><strong>Refresh topic ideas</strong>: refills the queue of upcoming topics.</li>
+  <li><strong>Test API key / load my models</strong>: checks your key and lists usable models.</li>
+  <li><strong>Reset stuck job</strong>: clears an article that stopped mid-way.</li>
+  <li><strong>Clear log</strong>: empties the activity log.</li>
+</ul>
+
+<h2 id="faq">7. Troubleshooting &amp; FAQ</h2>
+<h3>"No valid plugins were found" when uploading</h3>
+<p>You uploaded the full CodeCanyon download. Unzip it and upload <code>hopeful-autoblogger.zip</code> from inside.</p>
+<h3>OpenAI key shows "Missing" or the test fails</h3>
+<p>Check that the key is correct, that billing is enabled on your OpenAI account, and that you have credit.</p>
+<h3>"Model not found" errors in the log</h3>
+<p>Click <em>Test API key / load my models</em> and copy one of the listed model names exactly into the Model field.</p>
+<h3>No articles are being published</h3>
+<ul>
+  <li>Make sure <em>Enable automatic publishing</em> is ticked.</li>
+  <li>Check that the current time is inside the publishing window (site time zone is set under Settings &rarr; General).</li>
+  <li>Set up the server cron job (section 4) if your site has little traffic.</li>
+  <li>Read the Activity log for error messages.</li>
+</ul>
+<h3>An article is stuck on one stage</h3>
+<p>Click <em>Reset stuck job</em>. The next article starts on the following scheduled run.</p>
+<h3>How much does it cost to run?</h3>
+<p>The plugin itself has no running fees. OpenAI charges per use. Cost depends on the model, article length, web research and editor pass. Start with Draft mode and check your OpenAI usage page after a few articles.</p>
+<h3>Is AI content good for SEO?</h3>
+<p>Review drafts during the first days, add your own experience and expertise, and use a real author profile. Search engines reward helpful, original content regardless of how it is produced.</p>
+
+<h2 id="uninstall">8. Updating and uninstalling</h2>
+<p><strong>Update:</strong> download the new version from your CodeCanyon Downloads page, then <em>Plugins &rarr; Add New Plugin &rarr; Upload Plugin</em> and upload the new <code>hopeful-autoblogger.zip</code>. WordPress asks to replace the current version; choose <em>Replace current with uploaded</em>. Your settings are kept.</p>
+<p><strong>Uninstall:</strong> deactivate and delete the plugin from the Plugins page. Its settings, topic queue and log are removed. Posts it already published stay on your site.</p>
+
+<h2 id="support">9. Support</h2>
+<p>Please use the <strong>Comments</strong> tab on the CodeCanyon item page, or the contact form on the author profile. Include your WordPress version, PHP version and the last lines of the AutoBlogger Activity log.</p>
+
+<h3>Changelog</h3>
+<pre>1.3.1  Current release
+       - Steps chain automatically; 1-minute self-healing scheduler
+       - Optional faster model for research and editing
+       - Reasoning effort setting, OpenAI image quality setting</pre>
+</main>
+</body>
+</html>
